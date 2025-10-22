@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Route Stops - Admin</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f7fa;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 24px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-buttons a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: background 0.3s;
+    }
+
+    .nav-buttons a:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .route-info {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 15px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .route-info h2 {
+      font-size: 24px;
+      margin-bottom: 15px;
+    }
+
+    .route-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .route-detail-item {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .route-detail-item label {
+      font-size: 12px;
+      opacity: 0.9;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .route-detail-item span {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .card-header h2 {
+      color: #333;
+      font-size: 20px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-success {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+      margin: 0 2px;
+    }
+
+    .btn-secondary {
+      background: #6b7280;
+      color: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: #f8f9fa;
+    }
+
+    th {
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #555;
+      font-size: 14px;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #666;
+      font-size: 14px;
+    }
+
+    tr:hover {
+      background: #f8f9fa;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      color: #333;
+      font-size: 20px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #667eea;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    .stop-order {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 30px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <h1>📍 Route Stops Management</h1>
+      <nav class="nav-buttons">
+        <a href="admin.html">📊 Dashboard</a>
+        <a href="admin-routes.html">🚍 Routes</a>
+        <a href="#" id="logoutBtn">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="route-info" id="routeInfo">
+      <div class="loading">Loading route information...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Route Stops</h2>
+        <div>
+          <button class="btn btn-secondary" onclick="window.location.href='admin-routes.html'">← Back to Routes</button>
+          <button class="btn btn-primary" onclick="openAddStopModal()">+ Add Stop</button>
+        </div>
+      </div>
+
+      <div id="stopsTable">
+        <div class="loading">Loading stops...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Stop Modal -->
+  <div id="stopModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add New Stop</h3>
+        <button class="close-btn" onclick="closeStopModal()">&times;</button>
+      </div>
+
+      <form id="stopForm">
+        <input type="hidden" id="stopId">
+        <input type="hidden" id="routeId">
+        
+        <div class="form-group">
+          <label>Stop Name *</label>
+          <input type="text" id="stopName" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Stop Order *</label>
+            <input type="number" id="stopOrder" required min="1">
+          </div>
+
+          <div class="form-group">
+            <label>Amount (₹) *</label>
+            <input type="number" step="0.01" id="amount" required >
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Distance from Start (KM) *</label>
+            <input type="number" step="0.01" id="distanceFromStart" required>
+          </div>
+
+          <div class="form-group">
+            <label>Time from Start (Minutes) *</label>
+            <input type="number" id="timeFromStart" required>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+          <button type="button" class="btn" onclick="closeStopModal()" style="background: #ccc;">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Stop</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const routeId = urlParams.get('route_id');
+    let routeData = null;
+    let allStops = [];
+    let editingStopId = null;
+
+    if (!routeId) {
+      alert('No route selected');
+      window.location.href = 'admin-routes.html';
+    }
+
+    async function loadRouteInfo() {
+      try {
+        const response = await fetch(`server/api/routes.php?id=${routeId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          routeData = data.data;
+          renderRouteInfo();
+          loadStops();
+        } else {
+          document.getElementById('routeInfo').innerHTML = 
+            '<div class="empty-state">Route not found</div>';
+        }
+      } catch (error) {
+        console.error('Error loading route:', error);
+        document.getElementById('routeInfo').innerHTML = 
+          '<div class="empty-state">Error loading route</div>';
+      }
+    }
+
+    function renderRouteInfo() {
+      const html = `
+        <h2>${routeData.route_name}</h2>
+        <div class="route-details">
+          <div class="route-detail-item">
+            <label>Route Code</label>
+            <span>${routeData.route_code}</span>
+          </div>
+          <div class="route-detail-item">
+            <label>Bus Number</label>
+            <span>${routeData.bus_number || 'N/A'}</span>
+          </div>
+          <div class="route-detail-item">
+            <label>Total Distance</label>
+            <span>${parseFloat(routeData.total_distance).toFixed(2)} KM</span>
+          </div>
+          <div class="route-detail-item">
+            <label>Total Time</label>
+            <span>${routeData.total_time} minutes</span>
+          </div>
+          <div class="route-detail-item">
+            <label>Base Amount</label>
+            <span>₹${parseFloat(routeData.base_amount).toFixed(2)}</span>
+          </div>
+        </div>
+      `;
+      document.getElementById('routeInfo').innerHTML = html;
+    }
+
+    async function loadStops() {
+      try {
+        const response = await fetch(`server/api/stops.php?route_id=${routeId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          allStops = data.data;
+          renderStops();
+        } else {
+          document.getElementById('stopsTable').innerHTML = 
+            '<div class="empty-state">Failed to load stops</div>';
+        }
+      } catch (error) {
+        console.error('Error loading stops:', error);
+        document.getElementById('stopsTable').innerHTML = 
+          '<div class="empty-state">Error loading stops</div>';
+      }
+    }
+
+    function renderStops() {
+      if (allStops.length === 0) {
+        document.getElementById('stopsTable').innerHTML = 
+          '<div class="empty-state">No stops found. Click "Add Stop" to create one.</div>';
+        return;
+      }
+
+      const html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Stop Name</th>
+              <th>Distance</th>
+              <th>Time</th>
+              <th>Amount</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${allStops.map(stop => `
+              <tr>
+                <td><span class="stop-order">${stop.stop_order}</span></td>
+                <td><strong>${stop.stop_name}</strong></td>
+                <td>${parseFloat(stop.distance_from_start).toFixed(2)} KM</td>
+                <td>${stop.time_from_start} min</td>
+                <td>₹${parseFloat(stop.amount).toFixed(2)}</td>
+                <td>
+                  <button class="btn btn-primary btn-small" onclick="editStop(${stop.id})">Edit</button>
+                  <button class="btn btn-danger btn-small" onclick="deleteStop(${stop.id})">Delete</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      document.getElementById('stopsTable').innerHTML = html;
+    }
+
+    function openAddStopModal() {
+      editingStopId = null;
+      document.getElementById('modalTitle').textContent = 'Add New Stop';
+      document.getElementById('stopForm').reset();
+      document.getElementById('stopId').value = '';
+      document.getElementById('routeId').value = routeId;
+      
+      // Suggest next stop order
+      const nextOrder = allStops.length > 0 ? Math.max(...allStops.map(s => s.stop_order)) + 1 : 1;
+      document.getElementById('stopOrder').value = nextOrder;
+      
+      document.getElementById('stopModal').classList.add('active');
+    }
+
+    function closeStopModal() {
+      document.getElementById('stopModal').classList.remove('active');
+      document.getElementById('stopForm').reset();
+      editingStopId = null;
+    }
+
+    async function editStop(id) {
+      const stop = allStops.find(s => s.id == id);
+      if (!stop) return;
+
+      editingStopId = id;
+      document.getElementById('modalTitle').textContent = 'Edit Stop';
+      document.getElementById('stopId').value = stop.id;
+      document.getElementById('routeId').value = stop.route_id;
+      document.getElementById('stopName').value = stop.stop_name;
+      document.getElementById('stopOrder').value = stop.stop_order;
+      document.getElementById('amount').value = stop.amount;
+      document.getElementById('distanceFromStart').value = stop.distance_from_start;
+      document.getElementById('timeFromStart').value = stop.time_from_start;
+      document.getElementById('stopModal').classList.add('active');
+    }
+
+    async function deleteStop(id) {
+      if (!confirm('Are you sure you want to delete this stop?')) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`server/api/stops.php?id=${id}`, {
+          method: 'DELETE'
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          alert('Stop deleted successfully!');
+          loadStops();
+        } else {
+          alert('Failed to delete stop: ' + data.message);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error deleting stop');
+      }
+    }
+
+    document.getElementById('stopForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = {
+        route_id: parseInt(routeId),
+        stop_name: document.getElementById('stopName').value,
+        stop_order: parseInt(document.getElementById('stopOrder').value),
+        distance_from_start: parseFloat(document.getElementById('distanceFromStart').value),
+        time_from_start: parseInt(document.getElementById('timeFromStart').value),
+        amount: parseFloat(document.getElementById('amount').value),
+      };
+
+      try {
+        let response;
+        
+        if (editingStopId) {
+          // Update existing stop
+          formData.id = editingStopId;
+          response = await fetch('server/api/stops.php', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+          });
+        } else {
+          // Create new stop
+          response = await fetch('server/api/stops.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+          });
+        }
+
+        const data = await response.json();
+        
+        if (data.success) {
+          alert(editingStopId ? 'Stop updated successfully!' : 'Stop created successfully!');
+          closeStopModal();
+          loadStops();
+        } else {
+          alert('Error: ' + data.message);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error saving stop');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('server/api/auth.php', { method: 'DELETE' });
+      window.location.href = 'index.html';
+    });
+
+    // Load route info and stops on page load
+    loadRouteInfo();
+  </script>
+</body>
+</html>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Bus Routes - Admin</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f7fa;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 24px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-buttons a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: background 0.3s;
+    }
+
+    .nav-buttons a:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .card-header h2 {
+      color: #333;
+      font-size: 20px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-success {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+      margin: 0 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: #f8f9fa;
+    }
+
+    th {
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #555;
+      font-size: 14px;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #666;
+      font-size: 14px;
+    }
+
+    tr:hover {
+      background: #f8f9fa;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge.active {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge.inactive {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      color: #333;
+      font-size: 20px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #667eea;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <h1>Bus Routes Management</h1>
+      <nav class="nav-buttons">
+        <a href="admin.html"> Dashboard</a>
+        <a href="#" id="logoutBtn">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-header">
+        <h2>All Bus Routes</h2>
+        <button class="btn btn-primary" onclick="openAddRouteModal()">+ Add New Route</button>
+      </div>
+
+      <div id="routesTable">
+        <div class="loading">Loading routes...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Route Modal -->
+  <div id="routeModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add New Route</h3>
+        <button class="close-btn" onclick="closeRouteModal()">&times;</button>
+      </div>
+
+      <form id="routeForm">
+        <input type="hidden" id="routeId">
+        
+        <div class="form-group">
+          <label>Route Name *</label>
+          <input type="text" id="routeName" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Route Code *</label>
+            <input type="text" id="routeCode" required>
+          </div>
+
+          <div class="form-group">
+            <label>Bus Number</label>
+            <input type="text" id="busNumber">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Total Distance (KM) *</label>
+            <input type="number" step="0.01" id="totalDistance" required>
+          </div>
+
+          <div class="form-group">
+            <label>Total Time (Minutes) *</label>
+            <input type="number" id="totalTime" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Base Amount (₹) *</label>
+            <input type="number" step="0.01" id="baseAmount" required>
+          </div>
+
+          <div class="form-group">
+            <label>Status *</label>
+            <select id="status" required>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+          <button type="button" class="btn" onclick="closeRouteModal()" style="background: #ccc;">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Route</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let allRoutes = [];
+    let editingRouteId = null;
+
+    async function loadRoutes() {
+      try {
+        const response = await fetch('server/api/routes.php');
+        const contentType = response.headers.get('content-type');
+
+        if (contentType && contentType.includes('application/json')) {
+          const data = await response.json();
+          if (data.success) {
+            allRoutes = data.data;
+            renderRoutes();
+          } else {
+            document.getElementById('routesTable').innerHTML = 
+              '<div class="empty-state">Failed to load routes</div>';
+          }
+        } else {
+          throw new Error('Invalid response format');
+        }
+      } catch (error) {
+        console.error('Error loading routes:', error);
+        document.getElementById('routesTable').innerHTML = 
+          '<div class="empty-state">Error loading routes</div>';
+      }
+    }
+
+    function renderRoutes() {
+      if (allRoutes.length === 0) {
+        document.getElementById('routesTable').innerHTML = 
+          '<div class="empty-state">No routes found. Click "Add New Route" to create one.</div>';
+        return;
+      }
+
+      const html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Route Name</th>
+              <th>Code</th>
+              <th>Bus Number</th>
+              <th>Distance</th>
+              <th>Time</th>
+              <th>Base Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${allRoutes.map(route => `
+              <tr>
+                <td><strong>${route.route_name}</strong></td>
+                <td>${route.route_code}</td>
+                <td>${route.bus_number || 'N/A'}</td>
+                <td>${parseFloat(route.total_distance).toFixed(2)} KM</td>
+                <td>${route.total_time} min</td>
+                <td>₹${parseFloat(route.base_amount).toFixed(2)}</td>
+                <td><span class="badge ${route.status}">${route.status.toUpperCase()}</span></td>
+                <td>
+                  <button class="btn btn-warning btn-small" onclick="viewStops(${route.id})">Stops</button>
+                  <button class="btn btn-primary btn-small" onclick="editRoute(${route.id})">Edit</button>
+                  <button class="btn btn-danger btn-small" onclick="deleteRoute(${route.id})">Delete</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      document.getElementById('routesTable').innerHTML = html;
+    }
+
+    function openAddRouteModal() {
+      editingRouteId = null;
+      document.getElementById('modalTitle').textContent = 'Add New Route';
+      document.getElementById('routeForm').reset();
+      document.getElementById('routeId').value = '';
+      document.getElementById('routeModal').classList.add('active');
+    }
+
+    function closeRouteModal() {
+      document.getElementById('routeModal').classList.remove('active');
+      document.getElementById('routeForm').reset();
+      editingRouteId = null;
+    }
+
+    async function editRoute(id) {
+      const route = allRoutes.find(r => r.id == id);
+      if (!route) return;
+
+      editingRouteId = id;
+      document.getElementById('modalTitle').textContent = 'Edit Route';
+      document.getElementById('routeId').value = route.id;
+      document.getElementById('routeName').value = route.route_name;
+      document.getElementById('routeCode').value = route.route_code;
+      document.getElementById('busNumber').value = route.bus_number || '';
+      document.getElementById('totalDistance').value = route.total_distance;
+      document.getElementById('totalTime').value = route.total_time;
+      document.getElementById('baseAmount').value = route.base_amount;
+      document.getElementById('status').value = route.status;
+      
+      document.getElementById('routeModal').classList.add('active');
+    }
+
+    async function deleteRoute(id) {
+      if (!confirm('Are you sure you want to delete this route? This will also delete all associated stops.')) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`server/api/routes.php?id=${id}`, {
+          method: 'DELETE'
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          alert('Route deleted successfully!');
+          loadRoutes();
+        } else {
+          alert('Failed to delete route: ' + data.message);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error deleting route');
+      }
+    }
+
+    function viewStops(routeId) {
+      window.location.href = `admin-stops.html?route_id=${routeId}`;
+    }
+
+    document.getElementById('routeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = {
+        route_name: document.getElementById('routeName').value,
+        route_code: document.getElementById('routeCode').value,
+        bus_number: document.getElementById('busNumber').value,
+        total_distance: parseFloat(document.getElementById('totalDistance').value),
+        total_time: parseInt(document.getElementById('totalTime').value),
+        base_amount: parseFloat(document.getElementById('baseAmount').value),
+        status: document.getElementById('status').value
+      };
+
+      try {
+        let response;
+        
+        if (editingRouteId) {
+          // Update existing route
+          formData.id = editingRouteId;
+          response = await fetch('server/api/routes.php', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+          });
+        } else {
+          // Create new route
+          response = await fetch('server/api/routes.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+          });
+        }
+
+        const data = await response.json();
+        
+        if (data.success) {
+          alert(editingRouteId ? 'Route updated successfully!' : 'Route created successfully!');
+          closeRouteModal();
+          loadRoutes();
+        } else {
+          alert('Error: ' + data.message);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error saving route');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('server/api/auth.php', { method: 'DELETE' });
+      window.location.href = 'index.html';
+    });
+
+    // Load routes on page load
+    loadRoutes();
+  </script>
+</body>
+</html>
+
